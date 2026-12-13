@@ -1,0 +1,128 @@
+
+<section>
+  <h2><%= seccion %></h2>
+  <p>Buscá y consultá las reservas registradas.</p>
+
+  <!-- FORMULARIO DE BÚSQUEDA -->
+  <div class="card">
+    <h3>Buscar reservas</h3>
+
+    <% if (error) { %>
+      <p class="error"><strong>Error:</strong> <%= error %></p>
+    <% } %>
+
+    <form action="/reservas" method="GET">
+      <div>
+        <label for="q">Nombre del estudiante:</label>
+        <input
+          type="text"
+          id="q"
+          name="q"
+          maxlength="60"
+          value="<%= valores.q || '' %>"
+          placeholder="Ingresá un nombre"
+        >
+      </div>
+
+      <div>
+        <label for="sala">Sala:</label>
+        <select id="sala" name="sala">
+          <option value="">Todas las salas</option>
+          <option value="Sala Norte" <%= valores.sala === "Sala Norte" ? "selected" : "" %>>Sala Norte</option>
+          <option value="Sala Sur" <%= valores.sala === "Sala Sur" ? "selected" : "" %>>Sala Sur</option>
+          <option value="Sala Multimedia" <%= valores.sala === "Sala Multimedia" ? "selected" : "" %>>Sala Multimedia</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="orden">Ordenar por:</label>
+        <select id="orden" name="orden">
+          <option value="estudiante" <%= valores.orden === "estudiante" ? "selected" : "" %>>Nombre del estudiante</option>
+          <option value="personas-asc" <%= valores.orden === "personas-asc" ? "selected" : "" %>>Menor cantidad de personas</option>
+          <option value="personas-desc" <%= valores.orden === "personas-desc" ? "selected" : "" %>>Mayor cantidad de personas</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="limite">Reservas por página:</label>
+        <select id="limite" name="limite">
+          <option value="2" <%= valores.limite === 2 ? "selected" : "" %>>2</option>
+          <option value="5" <%= valores.limite === 5 ? "selected" : "" %>>5</option>
+          <option value="10" <%= valores.limite === 10 ? "selected" : "" %>>10</option>
+          <option value="20" <%= valores.limite === 20 ? "selected" : "" %>>20</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn">Buscar</button>
+      <a href="/reservas" class="btn">Limpiar filtros</a>
+    </form>
+  </div>
+
+ 
+  <!-- RESULTADOS -->
+  <% if (resultado) { %>
+    <p>
+      <strong>Total de reservas encontradas:</strong>
+      <%= resultado.total %>
+    </p>
+  <% } %>
+
+  <% if (resultado && resultado.total === 0) { %>
+    <div class="card">
+      <p>No hay coincidencias para los criterios de búsqueda indicados.</p>
+      <a href="/reservas" class="btn">Limpiar filtros</a>
+    </div>
+
+  <% } else if (resultado && reservas.length === 0) { %>
+    <div class="card">
+      <p>
+        La página <%= resultado.pagina %> está fuera de los resultados disponibles.
+      </p>
+      <p>
+        Hay <%= resultado.total %> reserva(s) que coinciden con los criterios indicados.
+      </p>
+      <a
+        class="btn"
+        href="/reservas?q=<%= encodeURIComponent(valores.q || '') %>&sala=<%= encodeURIComponent(valores.sala || '') %>&orden=<%= encodeURIComponent(valores.orden) %>&pagina=1&limite=<%= resultado.limite %>"
+      >Volver a la primera página</a>
+    </div>
+
+  <% } else if (reservas.length > 0) { %>
+    <div class="grid-cards">
+      <% reservas.forEach(reserva => { %>
+        <article class="card">
+          <h3>Sala: <%= reserva.sala %></h3>
+          <p><strong>Estudiante:</strong> <%= reserva.estudiante %></p>
+          <p><strong>Fecha:</strong> <%= reserva.fecha %></p>
+          <p><strong>Turno:</strong> <%= reserva.turno %></p>
+          <p><strong>Personas:</strong> <%= reserva.personas %></p>
+          <a href="/reservas/<%= reserva.id %>" class="btn">Ver detalle</a>
+        </article>
+      <% }) %>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <% if (resultado.paginas > 1) { %>
+      <div class="card">
+        <p>
+          Página <%= resultado.pagina %> de <%= resultado.paginas %>
+        </p>
+
+        <% if (resultado.pagina > 1) { %>
+          <a
+            class="btn"
+            href="/reservas?q=<%= encodeURIComponent(valores.q || '') %>&sala=<%= encodeURIComponent(valores.sala || '') %>&orden=<%= encodeURIComponent(valores.orden) %>&pagina=<%= resultado.pagina - 1 %>&limite=<%= resultado.limite %>"
+          >Anterior</a>
+        <% } %>
+
+        <% if (resultado.pagina < resultado.paginas) { %>
+          <a
+            class="btn"
+            href="/reservas?q=<%= encodeURIComponent(valores.q || '') %>&sala=<%= encodeURIComponent(valores.sala || '') %>&orden=<%= encodeURIComponent(valores.orden) %>&pagina=<%= resultado.pagina + 1 %>&limite=<%= resultado.limite %>"
+          >Siguiente</a>
+        <% } %>
+      </div>
+    <% } %>
+  <% } %>
+</section>
+
